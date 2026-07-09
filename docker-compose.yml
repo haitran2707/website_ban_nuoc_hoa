@@ -1,0 +1,51 @@
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: perfume-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456@Ab
+      MYSQL_DATABASE: perfumeshop
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+
+  backend:
+    build: ./BE
+    container_name: perfume-backend
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/perfumeshop?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 123456@Ab
+      JWT_SECRET: VGhpcyBpcyBhIHZlcnkgc2VjdXJlIHNlY3JldCBrZXkgZm9yIEpXVFQ=
+      MAIL_USERNAME: trandohai2004@gmail.com
+      MAIL_PASSWORD: ssjx mxiq aoac jdtg
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+  frontend:
+    build: ./FE
+    container_name: perfume-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+volumes:
+  mysql-data:
+
+networks:
+  app-network:
+    driver: bridge
